@@ -1,0 +1,22 @@
+{
+  "name": "snake-arcade",
+  "version": "1.0.0",
+  "description": "Snake Arcade - a browser-based Snake game built with Phaser 3, TypeScript and Vite",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.6.0",
+    "vite": "^6.0.0"
+  }
+}

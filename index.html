@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0f1e" />
+    <meta name="description" content="Snake Arcade - a classic Snake game for desktop and mobile." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐍%3C/text%3E%3C/svg%3E" />
+    <title>Snake Arcade</title>
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <h1 class="title">SNAKE<span>ARCADE</span></h1>
+        <div class="scores" aria-live="polite">
+          <div class="score-box"><span class="label">Score</span><span id="score" class="value">0</span></div>
+          <div class="score-box"><span class="label">Best</span><span id="high-score" class="value">0</span></div>
+        </div>
+      </header>
+
+      <section id="board-wrap" class="board-wrap" aria-label="Game board">
+        <div id="game-container" class="game-container"></div>
+
+        <div id="overlay" class="overlay" data-state="READY">
+          <div class="panel" data-panel="READY">
+            <h2>READY?</h2>
+            <p>Press <b>Start</b>, <b>Space</b> or an arrow key</p>
+            <button class="btn primary" data-action="start">Start</button>
+          </div>
+
+          <div class="panel" data-panel="PAUSED">
+            <h2>PAUSED</h2>
+            <button class="btn primary" data-action="toggle-pause">Resume</button>
+          </div>
+
+          <div class="panel" data-panel="GAME_OVER">
+            <h2 id="gameover-title">GAME OVER</h2>
+            <p id="new-high" class="badge" hidden>New high score!</p>
+            <dl class="final">
+              <div><dt>Score</dt><dd id="final-score">0</dd></div>
+              <div><dt>Best</dt><dd id="final-high-score">0</dd></div>
+            </dl>
+            <button class="btn primary" data-action="restart">Restart</button>
+          </div>
+        </div>
+      </section>
+
+      <nav class="toolbar" aria-label="Game controls">
+        <button id="btn-start" class="btn primary" data-action="start">Start</button>
+        <button id="btn-pause" class="btn" data-action="toggle-pause" disabled>Pause</button>
+        <button id="btn-restart" class="btn" data-action="restart">Restart</button>
+      </nav>
+
+      <div class="dpad" aria-label="Directional controls">
+        <button class="btn dir up" data-dir="UP" aria-label="Up">▲</button>
+        <button class="btn dir left" data-dir="LEFT" aria-label="Left">◀</button>
+        <button class="btn dir right" data-dir="RIGHT" aria-label="Right">▶</button>
+        <button class="btn dir down" data-dir="DOWN" aria-label="Down">▼</button>
+      </div>
+
+      <footer class="instructions">
+        <p><b>Keyboard:</b> Arrow keys / WASD to steer · Space or P to pause · R to restart</p>
+        <p><b>Touch:</b> swipe on the board or use the on-screen buttons</p>
+        <p>Eat fruit (+10 points). Don't hit the walls or yourself!</p>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
