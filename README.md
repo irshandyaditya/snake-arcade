@@ -45,12 +45,6 @@ src/
 tests/game-logic.test.ts      bun:test unit tests (pure logic, no Phaser)
 ```
 
-## Deploy to Vercel
-
-1. Push to GitHub.
-2. Import the repo in Vercel — `vercel.json` already sets `bun install`, `bun run build` and `dist` as output.
-3. Deploy.
-
 ## Manual test checklist (TC-01 … TC-17)
 
 Load page · Start button · arrows · WASD · mouse D-pad · touch D-pad · swipe · +10 per fruit ·
