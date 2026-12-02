@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { BOARD_HEIGHT, BOARD_WIDTH, CELL_SIZE, COLORS, GRID_COLS, GRID_ROWS, MAX_SCORE, TICK_MS, WIN_REDIRECT_URL } from '../config';
+import { BOARD_HEIGHT, BOARD_WIDTH, CELL_SIZE, COLORS, GRID_COLS, GRID_ROWS, MAX_SCORE, TICK_MS, WIN_FLAG_KEY, WIN_REDIRECT_URL } from '../config';
 import { Food } from '../entities/Food';
 import { Snake } from '../entities/Snake';
 import { GameEvent, gameEvents, type GameOverPayload } from '../events';
@@ -127,6 +127,11 @@ export class GameScene extends Phaser.Scene {
 
   /** Reset to READY from any state (used by restart). High score is preserved. */
   private resetBoard(): void {
+    try {
+      sessionStorage.removeItem(WIN_FLAG_KEY); // NEW: new game = ticket is gone
+    } catch {
+      /* ignore */
+    }
     this.snake.reset();
     this.scoreManager.reset();
     this.food.spawn(this.snake.body);
@@ -162,6 +167,11 @@ export class GameScene extends Phaser.Scene {
       if (this.scoreManager.score >= MAX_SCORE){
         this.render();
         this.endGame(true);
+        try {
+          sessionStorage.setItem(WIN_FLAG_KEY, '1'); // NEW: the "ticket" to enter win.html
+        } catch {
+          /* ignore if storage is blocked */
+        }
         window.setTimeout(() => {
           window.location.href = WIN_REDIRECT_URL;
         }, 1500);

@@ -1,37 +1,452 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>You Win!</title>
-    <style>
-      body {
-        margin: 0;
-        min-height: 100vh;
-        display: grid;
-        place-items: center;
-        background: #0a0f1e;
-        color: #e6edf7;
-        font-family: ui-monospace, Menlo, Consolas, monospace;
-        text-align: center;
-      }
-      a {
-        display: inline-block;
-        margin-top: 16px;
-        padding: 12px 20px;
-        background: #4ade80;
-        color: #04210f;
-        border-radius: 10px;
-        text-decoration: none;
-        font-weight: 700;
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-      <h1>🏆 YOU WIN!</h1>
-      <p>You reached the max score.</p>
-      <a href="./">Play again</a>
-    </main>
-  </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday 💗</title>
+<meta name="theme-color" content="#ffc2de">
+
+<!-- ACCESS GUARD: only players who won the game can see this page.
+     Set REQUIRE_WIN to false while you are designing/testing. -->
+<script>
+(function () {
+  var REQUIRE_WIN = true;
+  var ok = false;
+  try { ok = sessionStorage.getItem('snake-arcade:win') === '1'; } catch (e) {}
+  if (REQUIRE_WIN && !ok) {
+    document.documentElement.style.visibility = 'hidden';
+    location.replace('./');
+  }
+})();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+:root{--blush:#fff0f6;--berry:#ff4f9a;--wine:#b3125c;--ink:#5a1737}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Quicksand',system-ui,sans-serif;color:var(--ink);background:var(--blush);overflow-x:hidden}
+.script{font-family:'Dancing Script','Brush Script MT',cursive;font-weight:600}
+
+/* ---------- background: static (no full-screen repaint) ---------- */
+.bg{position:fixed;inset:0;z-index:-1;background:linear-gradient(135deg,#ffe3f0,#ffc2de,#e9d5ff,#ffe3f0)}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+#floaters span{position:fixed;bottom:-50px;z-index:0;opacity:.75;will-change:transform;animation:rise linear infinite}
+@keyframes rise{to{transform:translate3d(var(--dx,30px),-115vh,0) rotate(40deg);opacity:0}}
+
+/* ---------- gift gate ---------- */
+.gate{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;
+  background:radial-gradient(circle at 50% 40%,#fff0f6,#ffc2de);transition:opacity .6s}
+.gate.gone{opacity:0;pointer-events:none}
+.gate.gone .gift{animation:none}
+.gift{font-size:clamp(5rem,22vw,8rem);line-height:1;will-change:transform;animation:bounce 1.6s ease-in-out infinite}
+@keyframes bounce{50%{transform:translate3d(0,-14px,0) rotate(4deg)}}
+.gate h1{margin:0;font-size:clamp(2.4rem,9vw,3.8rem);color:var(--wine)}
+.gate p{margin:0;max-width:340px}
+.rose-row{font-size:1.4rem}
+.btn{font:inherit;font-weight:700;font-size:1rem;border:0;cursor:pointer;color:#fff;padding:14px 28px;border-radius:999px;
+  background:linear-gradient(135deg,#ff7eb6,var(--berry));box-shadow:0 6px 16px rgba(255,79,154,.4);transition:transform .2s;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn:active{transform:scale(.96)}
+@media (hover:hover){.btn:hover{transform:translateY(-3px) scale(1.04)}}
+.btn:focus-visible{outline:3px solid var(--wine);outline-offset:3px}
+
+/* ---------- layout ---------- */
+.content{position:relative;z-index:1}
+section{max-width:960px;margin:auto;padding:clamp(48px,9vw,96px) 20px;text-align:center}
+h2{margin:0 0 28px;font-size:clamp(2.1rem,8vw,3.1rem);color:var(--wine)}
+/* skip rendering these until they are near the screen */
+.memories{content-visibility:auto;contain-intrinsic-size:auto 1200px}
+.wishes{content-visibility:auto;contain-intrinsic-size:auto 480px}
+
+.hero{min-height:100svh;display:grid;align-content:center;gap:12px}
+.title{margin:0;font-size:clamp(3.2rem,15vw,7.5rem);line-height:1.1}
+/* gradient lives on each word, so the pop animation can't break the gradient text */
+.title .w{display:inline-block;padding:.14em .16em .3em;margin:-.14em -.16em -.3em;  /* extra paint room, cancelled by the negative margin */
+  opacity:0;transform:translate3d(0,40px,0) rotate(-4deg);
+  background:linear-gradient(90deg,#ff4f9a,#ff9ec7,#c084fc);-webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent}
+.content.go .title .w{animation:pop .9s cubic-bezier(.2,1.4,.4,1) forwards;animation-delay:calc(var(--i) * .18s + .3s)}
+@keyframes pop{to{opacity:1;transform:none}}
+.sub{font-size:clamp(1.05rem,3.6vw,1.3rem);max-width:480px;margin:6px auto 0}
+.scroll{font-size:1.8rem;animation:bounce 1.6s infinite}
+
+/* ---------- polaroids ---------- */
+.polaroid{position:relative;margin:0;background:#fff;padding:12px 12px 52px;border-radius:6px;
+  box-shadow:0 10px 24px rgba(179,18,92,.22);transform:rotate(var(--r,-3deg));transition:transform .4s}
+.polaroid::before{content:'';position:absolute;top:-13px;left:50%;width:92px;height:26px;transform:translateX(-50%) rotate(-3deg);background:rgba(255,182,213,.8)}
+.frame{position:relative;aspect-ratio:4/5;border-radius:3px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#ffd6e8,#ffeaf4)}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph{padding:12px;font-size:.85rem;line-height:1.5;color:var(--wine)}
+.polaroid figcaption{position:absolute;left:0;right:0;bottom:12px;font-size:1.45rem;color:var(--wine)}
+.big{max-width:340px;margin:20px auto 0}
+.polaroid.land{opacity:0;transform:translate3d(0,-60px,0) rotate(calc(var(--r) * 3))}
+.polaroid.land.in{opacity:1;transform:rotate(var(--r));transition:transform .8s cubic-bezier(.2,1.3,.4,1),opacity .5s}
+@media (hover:hover){
+  .polaroid:hover,.polaroid.land.in:hover{transform:rotate(0) scale(1.04)}
+}
+
+/* memories grid: 2 columns on phones, 3 on larger screens */
+.grid{--cols:2;--gap:16px;display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:36px var(--gap);align-items:center;max-width:780px;margin:auto}
+.grid{grid-auto-flow:dense}                    /* fills gaps so the phone layout has no holes */
+.grid .wide{grid-column:1/-1;justify-self:center;width:min(100%,560px)}   /* landscape photo: its own full row, centered */
+.grid .wide .frame{aspect-ratio:3/2}
+.grid .polaroid{padding:8px 8px 44px}
+.grid .polaroid::before{width:50%}
+.grid .wide::before{width:92px}
+.grid figcaption{font-size:clamp(1.1rem,3.8vw,1.45rem)}
+@media (min-width:720px){
+  .grid{--cols:3;--gap:26px;row-gap:44px}
+  .grid .polaroid{padding:12px 12px 52px}
+}
+
+/* ---------- letter ---------- */
+.paper{position:relative;max-width:640px;margin:36px auto 0;padding:52px clamp(20px,6vw,48px) 36px;text-align:left;
+  background:#fffafc repeating-linear-gradient(transparent 0 33px,#ffd0e4 33px 34px);border-radius:10px;
+  box-shadow:0 12px 28px rgba(179,18,92,.2);cursor:pointer}
+.seal{position:absolute;top:-26px;left:50%;transform:translateX(-50%);width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:1.4rem;
+  background:radial-gradient(circle at 35% 30%,#ff7eb6,var(--wine));box-shadow:0 4px 10px rgba(179,18,92,.4)}
+#letterText{min-height:260px;white-space:pre-line;font-size:clamp(1.3rem,4.6vw,1.65rem);line-height:34px}
+.caret::after{content:'|';animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.hint{margin:14px 0 0;font-size:.85rem;opacity:.7}
+
+/* ---------- cake + wishes ---------- */
+.cake{position:relative;display:inline-block;font-size:clamp(5.5rem,24vw,8.5rem);line-height:1;margin-bottom:16px}
+.flame{position:absolute;top:-.3em;left:50%;font-size:.34em;transform:translateX(-50%);will-change:transform;
+  transition:opacity .3s;animation:flick .4s ease-in-out infinite alternate}
+.flame.off{opacity:0;animation:none}
+@keyframes flick{to{transform:translateX(-50%) scale(1.18) rotate(6deg)}}
+#wish{min-height:3.2em;max-width:520px;margin:18px auto 0;font-size:clamp(1.3rem,5vw,1.7rem);line-height:1.35;color:var(--wine)}
+#wish.show{animation:wishin .5s ease both}
+@keyframes wishin{from{opacity:0;transform:translate3d(0,10px,0)}}
+
+.music{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:70;width:48px;height:48px;border:0;border-radius:50%;
+  background:#fff;font-size:1.3rem;cursor:pointer;box-shadow:0 4px 14px rgba(179,18,92,.3);touch-action:manipulation}
+.music[hidden]{display:none}
+footer{padding:30px 20px calc(60px + env(safe-area-inset-bottom));text-align:center;color:var(--wine);font-weight:700}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .title .w{opacity:1;transform:none}
+  .polaroid.land{opacity:1;transform:rotate(var(--r))}
+  #floaters{display:none}
+}
+</style>
+</head>
+
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div id="floaters" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<!-- ============ GIFT GATE ============ -->
+<div class="gate" id="gate">
+  <div class="gift" aria-hidden="true">🎁</div>
+  <h1 class="script">You did it!</h1>
+  <p>You beat the game, and there is a surprise waiting just for you.</p>
+  <p class="rose-row" aria-hidden="true">🌹🌹🌹</p>
+  <button class="btn" id="openBtn">Open your surprise</button>
+</div>
+
+<!-- ============ CONTENT (rendered behind the gate so opening is instant) ============ -->
+<main class="content" id="content">
+
+  <section class="hero">
+    <h1 class="title script" id="title"></h1>
+    <!-- this line is replaced automatically by JS depending on today's date (see BIRTHDAY below) -->
+    <p class="sub" id="sub">Your big day is almost here, but I couldn't wait to start celebrating you.</p>
+    <div class="scroll" aria-hidden="true">↓</div>
+  </section>
+
+  <!-- MAIN PHOTO: assets/images/photo-main.jpeg (inside the public folder) -->
+  <section>
+    <h2 class="script">The star of the day</h2>
+    <figure class="polaroid big land" style="--r:-3deg">
+      <div class="frame">
+        <span class="ph">📷 Add her photo here<br><small>public/assets/images/photo-main.jpeg</small></span>
+        <img src="/assets/images/photo-main.jpeg" alt="Birthday girl" decoding="async" onerror="this.remove()">
+      </div>
+      <figcaption class="script">My favorite person</figcaption>
+    </figure>
+  </section>
+
+  <!-- LETTER: edit the text inside <script id="letterSrc"> below -->
+  <section id="letter">
+    <h2 class="script">A letter for you</h2>
+    <div class="paper" id="paper">
+      <div class="seal" aria-hidden="true">💗</div>
+      <div id="letterText" aria-live="off"></div>
+      <p class="hint">Tap the letter to read it faster</p>
+    </div>
+  </section>
+  <script type="text/plain" id="letterSrc">
+Happy birthday, Azkaa!
+
+This is a bit too early, but I wanna celebrate this first. I know the fact is cruel, so I will pray more for your health. I want you to be healthy. Please, God, show your miracles. I hope your health gets better :). I hope nothing but the best for you. I will always, honestly, truly, completely, really love you.
+  </script>
+
+  <!-- MEMORIES: built by JS from the MEMORIES list below -->
+  <section class="memories">
+    <h2 class="script">Our memories</h2>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="wishes">
+    <h2 class="script">Make a wish</h2>
+    <div class="cake"><span class="flame" id="flame" aria-hidden="true">🔥</span>🍰</div>
+    <div><button class="btn" id="blowBtn">Blow the candle</button></div>
+    <p id="wish" class="script" aria-live="polite"></p>
+  </section>
+
+  <footer class="script" style="font-size:1.6rem">Made with 💗 just for you</footer>
+</main>
+
+<button class="music" id="musicBtn" aria-label="Music on/off" hidden>🔊</button>
+
+<script>
+/* ===================== EDIT ME ===================== */
+const NAME = 'Azkaa';
+const TITLE = 'Happy Birthday,';
+const BIRTHDAY = { month: 12, day: 5 };      // the caption under the title adapts to this date
+
+// Photos live in  public/assets/images/  -> file name = src + EXT
+const IMG_DIR = '/assets/images/', EXT = '.jpeg';
+const MEMORIES = [                            // add / remove lines freely
+  { src: 'photo-1', caption: 'That day',          r: -4 },
+  { src: 'photo-2', caption: 'Always laughing',   r:  3 },
+  { src: 'photo-3', caption: 'Best moment',       r: -2 },
+  { src: 'photo-4', caption: 'Sweet memory',      r: -1, wide: true },  // wide = LANDSCAPE, its own row (row 2)
+  { src: 'photo-5', caption: 'Just us',           r:  4 },
+  { src: 'photo-6', caption: 'Forever grateful',  r: -3 },
+  { src: 'photo-7', caption: 'Still my favorite', r:  2 },
+];
+
+// MUSIC: files go in  public/assets/sounds/   (leave '' to disable)
+const MUSIC_SRC = 'assets/sounds/bae.mp3';
+const MUSIC_VOLUME = 0.4;                      // 0 to 1
+const BLOW_SFX = 'assets/sounds/blow.mp3';    // short sound when blowing the candle
+
+const WISHES = [                              // each click on the candle shows a random one
+  'I wish you good health and bright, gentle mornings 🌷',
+  'May you laugh so much this year that your cheeks hurt 💗',
+  'I wish every dream you are quietly holding comes true ✨',
+  'May peace find you, and little miracles follow you everywhere 🌹',
+  'I wish you a light heart and days that are kind to you 🌸',
+  'May you always be surrounded by people who love you just as you are 🎀',
+];
+/* =================================================== */
+
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SMALL = innerWidth < 700;
+const $ = id => document.getElementById(id);
+
+/* ---------- caption under the title: always makes sense for today's date ---------- */
+(function () {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const bday = new Date(now.getFullYear(), BIRTHDAY.month - 1, BIRTHDAY.day);
+  const d = Math.round((bday - today) / 864e5);          // days until the birthday
+  $('sub').textContent =
+    d > 1  ? "Your big day is almost here, but I couldn't wait to start celebrating you." :
+    d === 1 ? "Your big day is tomorrow, and I couldn't wait to start celebrating you." :
+    d === 0 ? "Today the whole world gets a little pinker, because it's your day." :
+              "A little late, but every day is a good day to celebrate you.";
+})();
+
+/* ---------- memories (built once, images load lazily and decode off-thread) ---------- */
+(function () {
+  const frag = document.createDocumentFragment();
+  for (const m of MEMORIES) {
+    const fig = document.createElement('figure');
+    fig.className = 'polaroid land';
+    fig.style.setProperty('--r', m.r + 'deg');
+    if (m.wide) fig.classList.add('wide');
+
+    const frame = document.createElement('div');
+    frame.className = 'frame';
+    const ph = document.createElement('span');
+    ph.className = 'ph';
+    ph.textContent = '📷 ' + m.src + EXT;
+    const img = new Image();
+    img.alt = m.caption; img.decoding = 'async'; img.loading = 'lazy';
+    img.onerror = () => img.remove();                   // missing photo -> placeholder stays
+    img.src = IMG_DIR + m.src + EXT;
+    frame.append(ph, img);
+
+    const cap = document.createElement('figcaption');
+    cap.className = 'script';
+    cap.textContent = m.caption;
+
+    fig.append(frame, cap);
+    frag.appendChild(fig);
+  }
+  $('grid').appendChild(frag);
+})();
+
+/* ---------- floating hearts & petals (fewer on phones) ---------- */
+if (!RM) {
+  const em = ['🌹','💗','🌸','✨','🌹','🎀','💖','🌷'];
+  const frag = document.createDocumentFragment();
+  const n = SMALL ? 8 : 14;
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('span');
+    s.textContent = em[i % em.length];
+    s.style.cssText = `left:${Math.random()*100}%;font-size:${14+Math.random()*22}px;` +
+      `animation-duration:${10+Math.random()*10}s;animation-delay:${-Math.random()*15}s;` +
+      `--dx:${(Math.random()-.5)*120}px`;
+    frag.appendChild(s);
+  }
+  $('floaters').appendChild(frag);
+}
+
+/* ---------- confetti ----------
+   heart emoji drawn ONCE into a sprite, capped particle count, one setTransform per particle */
+const cv = $('confetti'), cx = cv.getContext('2d');
+const COL = ['#ff5fa2','#ff9ec7','#ffd27d','#ffffff','#d8c7ff','#ff7eb6'];
+const MAX = SMALL ? 110 : 220;
+const SCALE = SMALL ? 0.5 : 1;
+let P = [], raf = 0;
+
+const sprite = document.createElement('canvas');
+sprite.width = sprite.height = 40;
+(function () {
+  const s = sprite.getContext('2d');
+  s.font = '32px serif'; s.textAlign = 'center'; s.textBaseline = 'middle';
+  s.fillText('💗', 20, 22);
+})();
+
+const fit = () => { cv.width = innerWidth; cv.height = innerHeight; };
+fit();
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(fit, 200); });  // resizing clears the canvas, so don't do it on every event
+
+function burst(x, y, n = 120) {
+  if (RM) return;
+  n = Math.round(n * SCALE);
+  for (let i = 0; i < n && P.length < MAX; i++) {
+    const a = Math.random() * Math.PI * 2, s = 4 + Math.random() * 9;
+    P.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s - 6, w: 6 + Math.random()*6, h: 4 + Math.random()*6,
+             r: Math.random()*6, vr: (Math.random()-.5)*.4, c: COL[Math.random()*COL.length|0],
+             heart: Math.random() < .15, life: 1 });
+  }
+  if (!raf) raf = requestAnimationFrame(loop);
+}
+function loop() {
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  cx.clearRect(0, 0, cv.width, cv.height);
+  let w = 0;
+  for (let i = 0; i < P.length; i++) {
+    const p = P[i];
+    p.vy += .25; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life -= .007;
+    if (p.y > cv.height + 30 || p.life <= 0) continue;
+    P[w++] = p;
+    const c = Math.cos(p.r), s = Math.sin(p.r);
+    cx.setTransform(c, s, -s, c, p.x, p.y);
+    cx.globalAlpha = p.life < .3 ? p.life / .3 : 1;
+    if (p.heart) cx.drawImage(sprite, -p.w, -p.w, p.w * 2, p.w * 2);
+    else { cx.fillStyle = p.c; cx.fillRect(-p.w/2, -p.h/2, p.w, p.h); }
+  }
+  P.length = w;
+  if (w) raf = requestAnimationFrame(loop);
+  else { raf = 0; cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.clearRect(0, 0, cv.width, cv.height); }
+}
+
+/* ---------- audio (starts from the gift click, because browsers block autoplay without a tap) ---------- */
+const bgm = MUSIC_SRC ? new Audio(MUSIC_SRC) : null;
+const sfx = BLOW_SFX ? new Audio(BLOW_SFX) : null;
+let wantMusic = false;
+if (bgm) {
+  bgm.loop = true; bgm.volume = MUSIC_VOLUME; bgm.preload = 'none';
+  bgm.addEventListener('error', () => { $('musicBtn').hidden = true; console.warn('Music file not found:', MUSIC_SRC); });
+  $('musicBtn').addEventListener('click', () => {
+    wantMusic = !wantMusic;
+    if (wantMusic) bgm.play().catch(() => {}); else bgm.pause();
+    $('musicBtn').textContent = wantMusic ? '🔊' : '🔇';
+  });
+  document.addEventListener('visibilitychange', () => {                           // pause when she switches tabs/apps
+    if (document.hidden) bgm.pause(); else if (wantMusic) bgm.play().catch(() => {});
+  });
+}
+function startMusic() {
+  if (!bgm) return;
+  wantMusic = true;
+  $('musicBtn').hidden = false; $('musicBtn').textContent = '🔊';
+  bgm.play().catch(() => { wantMusic = false; $('musicBtn').textContent = '🔇'; });   // blocked/failed -> shows muted icon
+}
+
+/* ---------- headline: words pop in one by one ---------- */
+(function () {
+  const words = [...TITLE.split(' '), NAME + '!'];
+  $('title').innerHTML = words.map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(' ');
+})();
+
+/* ---------- open the gift ---------- */
+let opened = false;
+$('openBtn').addEventListener('click', () => {
+  if (opened) return; opened = true;
+  $('gate').classList.add('gone');
+  $('content').classList.add('go');
+  startMusic();
+  scrollTo(0, 0);
+  setTimeout(() => { $('gate').style.display = 'none'; }, 650);
+  requestAnimationFrame(() => {                          // confetti on the next frame so the click feels instant
+    burst(innerWidth / 2, innerHeight / 2, 120);
+    setTimeout(() => { burst(innerWidth * .15, innerHeight * .65, 50); burst(innerWidth * .85, innerHeight * .65, 50); }, 300);
+  });
+  watch();
+});
+
+/* ---------- polaroids land + letter types when scrolled into view ---------- */
+function watch() {
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    io.unobserve(e.target);
+    if (e.target.id === 'letter') typeLetter();
+  }), { threshold: .3 });
+  document.querySelectorAll('.land, #letter').forEach(el => io.observe(el));
+}
+
+let typed = false;
+function typeLetter() {
+  if (typed) return; typed = true;
+  const text = $('letterSrc').textContent.trim().replace(/\{name\}/g, NAME);
+  const el = $('letterText');
+  if (RM) { el.textContent = text; return; }
+  el.textContent = text;                         // measure the full letter once...
+  el.style.height = el.offsetHeight + 'px';      // ...and reserve that height, so the page below never re-layouts while typing
+  el.textContent = '';
+  el.classList.add('caret');
+  let i = 0;
+  $('paper').onclick = () => { i = text.length; };       // tap = skip typing
+  (function step() {
+    i = Math.min(i + 2, text.length);                    // 2 characters per update = fewer repaints
+    el.textContent = text.slice(0, i);
+    if (i < text.length) setTimeout(step, 40);
+    else { el.classList.remove('caret'); el.style.height = ''; }
+  })();
+}
+
+/* ---------- candle: every click = a new random wish (never the same twice in a row) ---------- */
+let lastWish = -1, relight = 0;
+$('blowBtn').addEventListener('click', () => {
+  let i;
+  do { i = Math.random() * WISHES.length | 0; } while (i === lastWish && WISHES.length > 1);
+  lastWish = i;
+
+  const w = $('wish');
+  w.textContent = WISHES[i];
+  w.classList.remove('show'); void w.offsetWidth; w.classList.add('show');   // restart the fade-in
+
+  $('flame').classList.add('off');
+  if (sfx) { sfx.currentTime = 0; sfx.play().catch(() => {}); }
+  $('blowBtn').textContent = 'Make another wish';
+  clearTimeout(relight);
+  relight = setTimeout(() => $('flame').classList.remove('off'), 2200);      // candle relights, ready for the next wish
+  requestAnimationFrame(() => burst(innerWidth / 2, innerHeight * .5, 90));
+});
+</script>
+</body>
 </html>
