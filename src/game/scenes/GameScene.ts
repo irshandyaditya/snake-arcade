@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { BOARD_HEIGHT, BOARD_WIDTH, CELL_SIZE, COLORS, GRID_COLS, GRID_ROWS, TICK_MS } from '../config';
+import { BOARD_HEIGHT, BOARD_WIDTH, CELL_SIZE, COLORS, GRID_COLS, GRID_ROWS, MAX_SCORE, TICK_MS, WIN_REDIRECT_URL } from '../config';
 import { Food } from '../entities/Food';
 import { Snake } from '../entities/Snake';
 import { GameEvent, gameEvents, type GameOverPayload } from '../events';
@@ -157,6 +157,17 @@ export class GameScene extends Phaser.Scene {
     if (willEat) {
       this.scoreManager.addFruit();
       this.emitScore();
+
+      // new cond
+      if (this.scoreManager.score >= MAX_SCORE){
+        this.render();
+        this.endGame(true);
+        window.setTimeout(() => {
+          window.location.href = WIN_REDIRECT_URL;
+        }, 1500);
+        return;
+      }
+
       if (!this.food.spawn(this.snake.body)) {
         this.render();
         this.endGame(true); // board completely filled

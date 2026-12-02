@@ -8,6 +8,8 @@ export const BOARD_HEIGHT = GRID_ROWS * CELL_SIZE;
 /** Fixed movement interval in milliseconds (BR-02). */
 export const TICK_MS = 120;
 export const SCORE_PER_FRUIT = 10;
+export const MAX_SCORE = 50; // max score
+export const WIN_REDIRECT_URL = "./congratulation.html"; // max score
 export const INITIAL_SNAKE_LENGTH = 3;
 /** Max buffered direction changes between two ticks. */
 export const MAX_QUEUED_TURNS = 2;
